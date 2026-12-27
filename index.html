@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="مشاهده نمودار و تاریخچه قیمت طلا، دلار و نفت در بازار ایران و جهان">
+<title>MoneyZAFERON | قیمت بازار</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1220;color:#f1f5f9;
+ font-family:Tahoma,Arial,sans-serif;
+}
+header{
+ padding:22px 16px;background:#111e32;
+ border-bottom:1px solid #293951;
+ display:flex;justify-content:space-between;
+ align-items:center;flex-wrap:wrap;gap:12px;
+}
+.logo{font-size:23px;font-weight:bold;color:#55d6a5}
+button,select{
+ background:#1b2b42;color:white;
+ border:1px solid #344965;padding:10px;
+ border-radius:9px;cursor:pointer;
+}
+.container{max-width:950px;margin:auto;padding:18px}
+h2{font-size:19px}
+.subtitle{color:#94a3b8;font-size:13px}
+.cards{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:12px;margin:20px 0;
+}
+.card{
+ background:#142239;border:1px solid #293951;
+ padding:17px;border-radius:13px;
+}
+.card small{color:#9eafc5}
+.card h2{color:#55d6a5;margin-bottom:5px}
+.chartbox{
+ background:#142239;border:1px solid #293951;
+ padding:17px;border-radius:14px;margin-top:18px;
+}
+.chartarea{height:270px;position:relative}
+.status{color:#f5c66b;font-size:12px;margin-top:15px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.active{background:#087f67}
+footer{
+ text-align:center;padding:30px;color:#8294aa;
+ font-size:12px;
+}
+@media(max-width:600px){
+ .cards{grid-template-columns:1fr}
+ .chartarea{height:230px}
+ header{align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">MoneyZAFERON</div>
+ <button onclick="changeLanguage()" id="lang">English</button>
+</header>
+
+<main class="container">
+ <h2 id="heading">قیمت لحظه‌ای بازار</h2>
+ <p class="subtitle" id="description">
+ نمودار و اطلاعات بازار ایران و جهان
+ </p>
+
+ <section class="cards">
+  <div class="card">
+   <small id="goldTitle">طلای ۱۸ عیار</small>
+   <h2>--</h2>
+   <small>تومان / گرم</small>
+  </div>
+  <div class="card">
+   <small id="dollarTitle">دلار آزاد</small>
+   <h2>--</h2>
+   <small>تومان</small>
+  </div>
+  <div class="card">
+   <small id="oilTitle">نفت برنت</small>
+   <h2>--</h2>
+   <small>دلار / بشکه</small>
+  </div>
+ </section>
+
+ <section class="chartbox">
+  <h2 id="chartTitle">نمودار تغییرات قیمت</h2>
+  <div class="tabs">
+   <button class="active" onclick="selectAsset('gold',this)" id="goldBtn">طلا</button>
+   <button onclick="selectAsset('dollar',this)" id="dollarBtn">دلار</button>
+   <button onclick="selectAsset('oil',this)" id="oilBtn">نفت</button>
+  </div>
+  <div class="tabs">
+   <button onclick="selectPeriod('1D',this)">۱ روز</button>
+   <button class="active" onclick="selectPeriod('1W',this)">۱ هفته</button>
+   <button onclick="selectPeriod('1M',this)">۱ ماه</button>
+   <button onclick="selectPeriod('1Y',this)">۱ سال</button>
+  </div>
+  <div class="chartarea">
+   <canvas id="priceChart"></canvas>
+  </div>
+  <p class="status" id="status">
+   در انتظار اتصال به منبع معتبر قیمت؛ اطلاعات هنوز زنده نیستند.
+  </p>
+ </section>
+
+ <section class="chartbox">
+  <h2 id="historyTitle">تاریخچه قیمت‌ها</h2>
+  <p class="subtitle" id="historyText">
+   پس از اتصال پایگاه داده، تاریخچه قیمت‌ها در این بخش نمایش داده می‌شود.
+  </p>
+ </section>
+</main>
+
+<footer>
+ <div>© MoneyZAFERON</div>
+ <p>اطلاعات بازار ایران و جهان</p>
+</footer>
+
+<script>
+let asset='gold';
+let period='1W';
+let english=false;
+
+const chart=new Chart(
+ document.getElementById('priceChart'),
+ {
+  type:'line',
+  data:{
+   labels:[],
+   datasets:[{
+    label:'Price',
+    data:[],
+    borderColor:'#55d6a5',
+    backgroundColor:'rgba(85,214,165,.12)',
+    fill:true,
+    tension:.3
+   }]
+  },
+  options:{
+   responsive:true,
+   maintainAspectRatio:false,
+   plugins:{legend:{labels:{color:'#fff'}}},
+   scales:{
+    x:{ticks:{color:'#9eafc5'},grid:{color:'#293951'}},
+    y:{ticks:{color:'#9eafc5'},grid:{color:'#293951'}}
+   }
+  }
+ }
+);
+
+function selectAsset(value,button){
+ asset=value;
+ document.querySelectorAll('.chartbox .tabs:first-of-type button')
+ .forEach(b=>b.classList.remove('active'));
+ button.classList.add('active');
+ chart.data.datasets[0].label=value;
+ chart.update();
+}
+
+function selectPeriod(value,button){
+ period=value;
+ button.parentElement.querySelectorAll('button')
+ .forEach(b=>b.classList.remove('active'));
+ button.classList.add('active');
+}
+
+function changeLanguage(){
+ english=!english;
+ document.documentElement.lang=english?'en':'fa';
+ document.documentElement.dir=english?'ltr':'rtl';
+ document.getElementById('lang').textContent=english?'فارسی':'English';
+ document.getElementById('heading').textContent=english?'Live Market Prices':'قیمت لحظه‌ای بازار';
+ document.getElementById('description').textContent=english?'Iranian and global market charts':'نمودار و اطلاعات بازار ایران و جهان';
+ document.getElementById('goldTitle').textContent=english?'18K Gold':'طلای ۱۸ عیار';
+ document.getElementById('dollarTitle').textContent=english?'Free Market USD':'دلار آزاد';
+ document.getElementById('oilTitle').textContent=english?'Brent Oil':'نفت برنت';
+ document.getElementById('chartTitle').textContent=english?'Price Chart':'نمودار تغییرات قیمت';
+ document.getElementById('goldBtn').textContent=english?'Gold':'طلا';
+ document.getElementById('dollarBtn').textContent=english?'Dollar':'دلار';
+ document.getElementById('oilBtn').textContent=english?'Oil':'نفت';
+ document.getElementById('historyTitle').textContent=english?'Price History':'تاریخچه قیمت‌ها';
+ document.getElementById('historyText').textContent=english?'Historical prices will appear here after database connection.':'پس از اتصال پایگاه داده، تاریخچه قیمت‌ها در این بخش نمایش داده می‌شود.';
+ document.getElementById('status').textContent=english?'Waiting for a reliable price data source. Live data is not connected yet.':'در انتظار اتصال به منبع معتبر قیمت؛ اطلاعات هنوز زنده نیستند.';
+}
+</script>
+</body>
+</html>
