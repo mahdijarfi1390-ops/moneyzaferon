@@ -3,131 +3,158 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="مشاهده نمودار و تاریخچه قیمت طلا، دلار و نفت در بازار ایران و جهان">
-<title>MoneyZAFERON | قیمت بازار</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="قیمت دلار آزاد، طلای ۱۸ عیار و نفت برنت همراه با نمودار و تاریخچه قیمت بازار">
+<title>MoneyZAFERON | قیمت دلار، طلا و نفت</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;background:#0b1220;color:#f1f5f9;
- font-family:Tahoma,Arial,sans-serif;
+ font-family:Tahoma,Arial,sans-serif
 }
 header{
- padding:22px 16px;background:#111e32;
+ padding:20px;background:#111e32;
  border-bottom:1px solid #293951;
  display:flex;justify-content:space-between;
- align-items:center;flex-wrap:wrap;gap:12px;
+ align-items:center;gap:12px;flex-wrap:wrap
 }
 .logo{font-size:23px;font-weight:bold;color:#55d6a5}
-button,select{
+button{
  background:#1b2b42;color:white;
- border:1px solid #344965;padding:10px;
- border-radius:9px;cursor:pointer;
+ border:1px solid #344965;padding:10px 14px;
+ border-radius:9px;cursor:pointer
 }
-.container{max-width:950px;margin:auto;padding:18px}
-h2{font-size:19px}
-.subtitle{color:#94a3b8;font-size:13px}
+button.active{background:#087f67}
+.container{max-width:1000px;margin:auto;padding:18px}
+.subtitle{color:#94a3b8;font-size:13px;line-height:2}
 .cards{
  display:grid;grid-template-columns:repeat(3,1fr);
- gap:12px;margin:20px 0;
+ gap:12px;margin:20px 0
 }
-.card{
+.card,.chartbox{
  background:#142239;border:1px solid #293951;
- padding:17px;border-radius:13px;
+ padding:17px;border-radius:13px
 }
 .card small{color:#9eafc5}
-.card h2{color:#55d6a5;margin-bottom:5px}
-.chartbox{
- background:#142239;border:1px solid #293951;
- padding:17px;border-radius:14px;margin-top:18px;
-}
-.chartarea{height:270px;position:relative}
-.status{color:#f5c66b;font-size:12px;margin-top:15px}
+.price{font-size:23px;color:#55d6a5;margin:12px 0}
+.unit{font-size:12px;color:#94a3b8}
+.chartbox{margin-top:18px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
-.active{background:#087f67}
+.chartarea{height:300px;position:relative}
+.status{color:#f5c66b;font-size:12px;line-height:2}
+.good{color:#55d6a5}
+.error{color:#ff8585}
 footer{
- text-align:center;padding:30px;color:#8294aa;
- font-size:12px;
+ text-align:center;padding:30px;color:#8294aa;font-size:12px
 }
-@media(max-width:600px){
+@media(max-width:650px){
  .cards{grid-template-columns:1fr}
- .chartarea{height:230px}
- header{align-items:flex-start}
+ .chartarea{height:240px}
 }
 </style>
 </head>
-<body>
 
+<body>
 <header>
  <div class="logo">MoneyZAFERON</div>
- <button onclick="changeLanguage()" id="lang">English</button>
+ <button id="languageButton" onclick="changeLanguage()">English</button>
 </header>
 
 <main class="container">
- <h2 id="heading">قیمت لحظه‌ای بازار</h2>
+ <h2 id="heading">قیمت بازار</h2>
  <p class="subtitle" id="description">
- نمودار و اطلاعات بازار ایران و جهان
+ قیمت دلار، طلای ۱۸ عیار و نفت برنت
  </p>
 
  <section class="cards">
   <div class="card">
    <small id="goldTitle">طلای ۱۸ عیار</small>
-   <h2>--</h2>
-   <small>تومان / گرم</small>
+   <div class="price" id="goldPrice">در حال دریافت...</div>
+   <div class="unit" id="goldUnit">تومان / گرم</div>
+   <p class="subtitle" id="goldTime">--</p>
   </div>
+
   <div class="card">
    <small id="dollarTitle">دلار آزاد</small>
-   <h2>--</h2>
-   <small>تومان</small>
+   <div class="price" id="dollarPrice">در حال دریافت...</div>
+   <div class="unit" id="dollarUnit">تومان</div>
+   <p class="subtitle" id="dollarTime">--</p>
   </div>
+
   <div class="card">
    <small id="oilTitle">نفت برنت</small>
-<h2 id="oilPrice">در حال دریافت...</h2>
-<small>دلار / بشکه</small>
+   <div class="price" id="oilPrice">در حال دریافت...</div>
+   <div class="unit" id="oilUnit">دلار / بشکه</div>
+   <p class="subtitle" id="oilTime">--</p>
   </div>
  </section>
 
  <section class="chartbox">
   <h2 id="chartTitle">نمودار تغییرات قیمت</h2>
+
   <div class="tabs">
-   <button class="active" onclick="selectAsset('gold',this)" id="goldBtn">طلا</button>
-   <button onclick="selectAsset('dollar',this)" id="dollarBtn">دلار</button>
-   <button onclick="selectAsset('oil',this)" id="oilBtn">نفت</button>
+   <button class="active" data-asset="gold" onclick="selectAsset('gold',this)">طلا</button>
+   <button data-asset="dollar" onclick="selectAsset('dollar',this)">دلار</button>
+   <button data-asset="oil" onclick="selectAsset('oil',this)">نفت</button>
   </div>
+
   <div class="tabs">
-   <button onclick="selectPeriod('1D',this)">۱ روز</button>
-   <button class="active" onclick="selectPeriod('1W',this)">۱ هفته</button>
-   <button onclick="selectPeriod('1M',this)">۱ ماه</button>
-   <button onclick="selectPeriod('1Y',this)">۱ سال</button>
+   <button data-period="1W" onclick="selectPeriod('1W',this)">۱ هفته</button>
+   <button class="active" data-period="1M" onclick="selectPeriod('1M',this)">۱ ماه</button>
+   <button data-period="1Y" onclick="selectPeriod('1Y',this)">۱ سال</button>
   </div>
+
   <div class="chartarea">
    <canvas id="priceChart"></canvas>
   </div>
-  <p class="status" id="status">
-   در انتظار اتصال به منبع معتبر قیمت؛ اطلاعات هنوز زنده نیستند.
-  </p>
- </section>
 
- <section class="chartbox">
-  <h2 id="historyTitle">تاریخچه قیمت‌ها</h2>
-  <p class="subtitle" id="historyText">
-   پس از اتصال پایگاه داده، تاریخچه قیمت‌ها در این بخش نمایش داده می‌شود.
-  </p>
+  <p class="status" id="status">در حال دریافت اطلاعات...</p>
  </section>
 </main>
 
 <footer>
  <div>© MoneyZAFERON</div>
- <p>اطلاعات بازار ایران و جهان</p>
+ <p id="footerText">اطلاعات بازار ایران و جهان</p>
+ <p>منبع داده: Iran Market Data</p>
 </footer>
 
 <script>
-let asset='gold';
-let period='1W';
-let english=false;
+const BASE =
+'https://raw.githubusercontent.com/iran-market/iran-market.github.io/main/data/';
 
-const chart=new Chart(
+const assets = {
+ gold:{
+  symbol:'GOLD_18K_IRR',
+  priceId:'goldPrice',
+  timeId:'goldTime',
+  title:'طلای ۱۸ عیار',
+  unit:'تومان / گرم'
+ },
+ dollar:{
+  symbol:'USD_IRR_FREE',
+  priceId:'dollarPrice',
+  timeId:'dollarTime',
+  title:'دلار آزاد',
+  unit:'تومان'
+ },
+ oil:{
+  symbol:'BRENT_USD',
+  priceId:'oilPrice',
+  timeId:'oilTime',
+  title:'نفت برنت',
+  unit:'دلار / بشکه'
+ }
+};
+
+let currentAsset='gold';
+let currentPeriod='1M';
+let english=false;
+let priceRows={};
+let histories={};
+
+const chart = new Chart(
  document.getElementById('priceChart'),
  {
   type:'line',
@@ -139,13 +166,17 @@ const chart=new Chart(
     borderColor:'#55d6a5',
     backgroundColor:'rgba(85,214,165,.12)',
     fill:true,
-    tension:.3
+    tension:.3,
+    pointRadius:2
    }]
   },
   options:{
    responsive:true,
    maintainAspectRatio:false,
-   plugins:{legend:{labels:{color:'#fff'}}},
+   interaction:{intersect:false,mode:'index'},
+   plugins:{
+    legend:{labels:{color:'#fff'}}
+   },
    scales:{
     x:{ticks:{color:'#9eafc5'},grid:{color:'#293951'}},
     y:{ticks:{color:'#9eafc5'},grid:{color:'#293951'}}
@@ -154,82 +185,203 @@ const chart=new Chart(
  }
 );
 
+function numberFormat(value){
+ return Number(value).toLocaleString(
+  english?'en-US':'fa-IR',
+  {maximumFractionDigits:2}
+ );
+}
+
+function dateLabel(item){
+ return item.date_jalali || item.date || '';
+}
+
+async function getJSON(url){
+ const response=await fetch(url,{
+  cache:'no-store'
+ });
+ if(!response.ok) throw new Error('HTTP '+response.status);
+ return await response.json();
+}
+
+async function loadPrices(){
+ const status=document.getElementById('status');
+
+ try{
+  const result=await getJSON(
+   BASE+'latest-toman.json'
+  );
+
+  const categories=result.data.categories;
+  const rows=Object.values(categories).flat();
+
+  priceRows={};
+  rows.forEach(row=>{
+   priceRows[row.symbol]=row;
+  });
+
+  Object.entries(assets).forEach(([key,asset])=>{
+   const row=priceRows[asset.symbol];
+   const price=document.getElementById(asset.priceId);
+   const time=document.getElementById(asset.timeId);
+
+   if(!row){
+    price.textContent='--';
+    time.textContent=english?'No data':'داده موجود نیست';
+    return;
+   }
+
+   price.textContent=numberFormat(row.price);
+   time.textContent=
+    (english?'Updated: ':'آخرین قیمت: ')+
+    (row.timestamp_tehran || row.timestamp || '--');
+
+   if(row.stale){
+    time.textContent+=' | '+(english?'Old data':'داده قدیمی');
+   }
+  });
+
+  status.className='status good';
+  status.textContent=
+   (english?'Data loaded. Published: ':'اطلاعات دریافت شد. زمان انتشار: ')+
+   (result.meta?.published_at || '--');
+
+  await loadHistory(currentAsset);
+
+ }catch(error){
+  status.className='status error';
+  status.textContent=english
+   ?'Could not load prices. Check your internet connection.'
+   :'دریافت اطلاعات ناموفق بود. اتصال اینترنت را بررسی کنید.';
+ }
+}
+
+async function loadHistory(key){
+ const asset=assets[key];
+ const status=document.getElementById('status');
+
+ try{
+  if(!histories[key]){
+   const result=await getJSON(
+    BASE+'history/'+asset.symbol+'.json'
+   );
+   histories[key]=result.data || [];
+  }
+
+  let data=histories[key];
+
+  const limits={
+   '1W':7,
+   '1M':30,
+   '1Y':365
+  };
+
+  data=data.slice(-limits[currentPeriod]);
+
+  chart.data.labels=data.map(dateLabel);
+  chart.data.datasets[0].data=
+   data.map(item=>Number(item.close));
+
+  chart.data.datasets[0].label=asset.title;
+  chart.update();
+
+  if(data.length===0){
+   status.textContent=english
+    ?'No historical chart data available.'
+    :'اطلاعات تاریخی نمودار موجود نیست.';
+  }
+
+ }catch(error){
+  chart.data.labels=[];
+  chart.data.datasets[0].data=[];
+  chart.update();
+
+  status.className='status error';
+  status.textContent=english
+   ?'Price received, but historical chart could not be loaded.'
+   :'قیمت دریافت شد، اما تاریخچه نمودار در دسترس نیست.';
+ }
+}
+
 function selectAsset(value,button){
- asset=value;
- document.querySelectorAll('.chartbox .tabs:first-of-type button')
- .forEach(b=>b.classList.remove('active'));
+ currentAsset=value;
+
+ document.querySelectorAll('[data-asset]').forEach(b=>{
+  b.classList.remove('active');
+ });
+
  button.classList.add('active');
- chart.data.datasets[0].label=value;
- chart.update();
+ loadHistory(value);
 }
 
 function selectPeriod(value,button){
- period=value;
- button.parentElement.querySelectorAll('button')
- .forEach(b=>b.classList.remove('active'));
+ currentPeriod=value;
+
+ document.querySelectorAll('[data-period]').forEach(b=>{
+  b.classList.remove('active');
+ });
+
  button.classList.add('active');
+ loadHistory(currentAsset);
 }
 
 function changeLanguage(){
  english=!english;
+
  document.documentElement.lang=english?'en':'fa';
  document.documentElement.dir=english?'ltr':'rtl';
- document.getElementById('lang').textContent=english?'فارسی':'English';
- document.getElementById('heading').textContent=english?'Live Market Prices':'قیمت لحظه‌ای بازار';
- document.getElementById('description').textContent=english?'Iranian and global market charts':'نمودار و اطلاعات بازار ایران و جهان';
- document.getElementById('goldTitle').textContent=english?'18K Gold':'طلای ۱۸ عیار';
- document.getElementById('dollarTitle').textContent=english?'Free Market USD':'دلار آزاد';
- document.getElementById('oilTitle').textContent=english?'Brent Oil':'نفت برنت';
- document.getElementById('chartTitle').textContent=english?'Price Chart':'نمودار تغییرات قیمت';
- document.getElementById('goldBtn').textContent=english?'Gold':'طلا';
- document.getElementById('dollarBtn').textContent=english?'Dollar':'دلار';
- document.getElementById('oilBtn').textContent=english?'Oil':'نفت';
- document.getElementById('historyTitle').textContent=english?'Price History':'تاریخچه قیمت‌ها';
- document.getElementById('historyText').textContent=english?'Historical prices will appear here after database connection.':'پس از اتصال پایگاه داده، تاریخچه قیمت‌ها در این بخش نمایش داده می‌شود.';
- document.getElementById('status').textContent=english?'Waiting for a reliable price data source. Live data is not connected yet.':'در انتظار اتصال به منبع معتبر قیمت؛ اطلاعات هنوز زنده نیستند.';
-}
- async function loadBrent() {
-  const price = document.getElementById('oilPrice');
-  const status = document.getElementById('status');
 
-  const url = 'https://api.agentdatahub.de/api/v1/call/crude-oil-spot-prices?grade=brent&compact=1';
+ document.getElementById('languageButton').textContent=
+  english?'فارسی':'English';
 
-  try {
-    const response = await fetch(url);
-    if (!response.ok) throw new Error('API error');
+ document.getElementById('heading').textContent=
+  english?'Market Prices':'قیمت بازار';
 
-    const result = await response.json();
+ document.getElementById('description').textContent=
+  english
+  ?'Dollar, 18K gold and Brent crude oil prices'
+  :'قیمت دلار، طلای ۱۸ عیار و نفت برنت';
 
-    const latest = result.latest || result.data?.latest;
-    const history = result.history || result.data?.history || [];
+ document.getElementById('goldTitle').textContent=
+  english?'18K Gold':'طلای ۱۸ عیار';
+ document.getElementById('goldUnit').textContent=
+  english?'Toman / gram':'تومان / گرم';
 
-    if (!latest || latest.value == null) {
-      throw new Error('Price not found');
-    }
+ document.getElementById('dollarTitle').textContent=
+  english?'Free Market Dollar':'دلار آزاد';
+ document.getElementById('dollarUnit').textContent=
+  english?'Toman':'تومان';
 
-    price.textContent = Number(latest.value).toFixed(2);
+ document.getElementById('oilTitle').textContent=
+  english?'Brent Oil':'نفت برنت';
+ document.getElementById('oilUnit').textContent=
+  english?'USD / barrel':'دلار / بشکه';
 
-    status.textContent =
-      'آخرین داده: ' + latest.period +
-      ' | منبع اعلام‌شده: EIA';
+ document.getElementById('chartTitle').textContent=
+  english?'Price History Chart':'نمودار تغییرات قیمت';
 
-    if (asset === 'oil') {
-      chart.data.labels = history.map(item => item.period);
-      chart.data.datasets[0].data =
-        history.map(item => Number(item.value));
-      chart.data.datasets[0].label = 'Brent - USD/barrel';
-      chart.update();
-    }
+ document.getElementById('footerText').textContent=
+  english?'Iranian and global market data':'اطلاعات بازار ایران و جهان';
 
-  } catch (error) {
-    price.textContent = '--';
-    status.textContent =
-      'دریافت قیمت ناموفق بود؛ اتصال API را بررسی کنید.';
-  }
+ document.querySelector('[data-asset="gold"]').textContent=
+  english?'Gold':'طلا';
+ document.querySelector('[data-asset="dollar"]').textContent=
+  english?'Dollar':'دلار';
+ document.querySelector('[data-asset="oil"]').textContent=
+  english?'Oil':'نفت';
+
+ document.querySelector('[data-period="1W"]').textContent=
+  english?'1 Week':'۱ هفته';
+ document.querySelector('[data-period="1M"]').textContent=
+  english?'1 Month':'۱ ماه';
+ document.querySelector('[data-period="1Y"]').textContent=
+  english?'1 Year':'۱ سال';
+
+ loadPrices();
 }
 
-loadBrent();
-setInterval(loadBrent, 5 * 60 * 1000);
+loadPrices();
+setInterval(loadPrices,30*60*1000);
 </script>
 </body>
 </html>
