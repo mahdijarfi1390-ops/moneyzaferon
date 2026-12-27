@@ -188,6 +188,48 @@ function changeLanguage(){
  document.getElementById('historyText').textContent=english?'Historical prices will appear here after database connection.':'پس از اتصال پایگاه داده، تاریخچه قیمت‌ها در این بخش نمایش داده می‌شود.';
  document.getElementById('status').textContent=english?'Waiting for a reliable price data source. Live data is not connected yet.':'در انتظار اتصال به منبع معتبر قیمت؛ اطلاعات هنوز زنده نیستند.';
 }
+ async function loadBrent() {
+  const price = document.getElementById('oilPrice');
+  const status = document.getElementById('status');
+
+  const url = 'https://api.agentdatahub.de/api/v1/call/crude-oil-spot-prices?grade=brent&compact=1';
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('API error');
+
+    const result = await response.json();
+
+    const latest = result.latest || result.data?.latest;
+    const history = result.history || result.data?.history || [];
+
+    if (!latest || latest.value == null) {
+      throw new Error('Price not found');
+    }
+
+    price.textContent = Number(latest.value).toFixed(2);
+
+    status.textContent =
+      'آخرین داده: ' + latest.period +
+      ' | منبع اعلام‌شده: EIA';
+
+    if (asset === 'oil') {
+      chart.data.labels = history.map(item => item.period);
+      chart.data.datasets[0].data =
+        history.map(item => Number(item.value));
+      chart.data.datasets[0].label = 'Brent - USD/barrel';
+      chart.update();
+    }
+
+  } catch (error) {
+    price.textContent = '--';
+    status.textContent =
+      'دریافت قیمت ناموفق بود؛ اتصال API را بررسی کنید.';
+  }
+}
+
+loadBrent();
+setInterval(loadBrent, 5 * 60 * 1000);
 </script>
 </body>
 </html>
