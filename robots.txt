@@ -1,0 +1,5 @@
+
+User-agent: *
+Allow: /
+
+Sitemap: https://mahdijarfi1390-ops.github.io/moneyzaferon/sitemap.xml
